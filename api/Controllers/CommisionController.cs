@@ -10,9 +10,20 @@ namespace FCamara.CommissionCalculator.Controllers
         [HttpPost]
         public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
         {
+            if (calculationRequest == null)
+                return BadRequest("Invalid request");
+
+            var fcamaraLocalCommission = 0.20m * calculationRequest.LocalSalesCount * calculationRequest.AverageSaleAmount;
+            var fcamaraForeignCommission = 0.35m * calculationRequest.ForeignSalesCount * calculationRequest.AverageSaleAmount;
+            var fcamaraTotalCommission = fcamaraLocalCommission + fcamaraForeignCommission;
+
+            var competitorLocalCommission = 0.02m * calculationRequest.LocalSalesCount * calculationRequest.AverageSaleAmount;
+            var competitorForeignCommission = 0.0755m * calculationRequest.ForeignSalesCount * calculationRequest.AverageSaleAmount;
+            var competitorTotalCommission = competitorLocalCommission + competitorForeignCommission;
+
             return Ok(new CommissionCalculationResponse() { 
-                FCamaraCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
+                FCamaraCommissionAmount = fcamaraTotalCommission,
+                CompetitorCommissionAmount = competitorTotalCommission
             });
         }
     }

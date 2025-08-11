@@ -1,40 +1,43 @@
-import logo from './logo.svg';
 import './App.css';
-
-function calculate(){
-  // Get calculation from the backend
-  // Update results area
-}
+import { useCommissionCalculator } from './hooks/useCommissionCalculator';
+import ErrorBoundary from './components/ErrorBoundary';
+import CommissionForm from './components/CommissionForm';
+import CommissionResults from './components/CommissionResults';
 
 function App() {
+  const {
+    localSalesCount,
+    setLocalSalesCount,
+    foreignSalesCount,
+    setForeignSalesCount,
+    averageSaleAmount,
+    setAverageSaleAmount,
+    results,
+    loading,
+    error,
+    handleSubmit
+  } = useCommissionCalculator();
 
-  const totalFcamaraCommission = 50;
-  const totalCompetitorCommission = 10;
   return (
-    <div className="App">
-      <header className="App-header">
-        <div>
-        </div>
-        <form action={calculate}>
-          <label for="localSalesCount">Local Sales Count</label>  
-          <input name="localSalesCount" /><br />
+    <ErrorBoundary>
+      <div className="App">
+        <header className="App-header">
+          <h1>Commission Calculator</h1>
+          <CommissionForm
+            localSalesCount={localSalesCount}
+            setLocalSalesCount={setLocalSalesCount}
+            foreignSalesCount={foreignSalesCount}
+            setForeignSalesCount={setForeignSalesCount}
+            averageSaleAmount={averageSaleAmount}
+            setAverageSaleAmount={setAverageSaleAmount}
+            onSubmit={handleSubmit}
+            loading={loading}
+          />
+        </header>
 
-          <label for="foreignSalesCount">Foreign Sales Count</label>  
-          <input name="foreignSalesCount" /><br />
-          
-          <label for="averageSaleAmount">Average Sale Amount</label>  
-          <input name="averageSaleAmount" /><br />
-
-          <button type="submit">Calculate</button>
-        </form>
-      </header>
-
-      <div>
-        <h3>Results</h3>
-        <p>Total FCamara commission: {totalFcamaraCommission}</p>
-        <p>Total FCamara commission: {totalCompetitorCommission}</p>
+        <CommissionResults results={results} error={error} />
       </div>
-    </div>
+    </ErrorBoundary>
   );
 }
 
