@@ -14,6 +14,19 @@ namespace FCamara.CommissionCalculator
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowReactApp",
+                    corsBuilder =>
+                    {
+                        var allowedOrigins = new[] { "http://localhost:3000", "https://localhost:3000" };
+                        
+                        corsBuilder.WithOrigins(allowedOrigins)
+                                   .WithMethods("POST")
+                                   .WithHeaders("Content-Type", "Accept");
+                    });
+            });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -23,10 +36,11 @@ namespace FCamara.CommissionCalculator
                 app.UseSwaggerUI();
             }
 
+            app.UseCors("AllowReactApp");
+
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 
