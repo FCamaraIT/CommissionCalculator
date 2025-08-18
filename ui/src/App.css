@@ -26,3 +26,22 @@
     transform: rotate(360deg);
   }
 }
+
+.VerticalStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.HorizontalStack {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+}
+
+.Error {
+  color: red;
+  font-weight: bold;
+}
