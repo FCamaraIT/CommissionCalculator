@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using FCamara.CommissionCalculator.Models;
+using FCamara.CommissionCalculator.Services;
 
 namespace FCamara.CommissionCalculator.Controllers
 {
@@ -6,28 +8,38 @@ namespace FCamara.CommissionCalculator.Controllers
     [Route("[controller]")]
     public class CommisionController : ControllerBase
     {
-        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
-        [HttpPost]
-        public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
+        private readonly ICommissionCalculatorService _commissionCalculatorService;
+
+        public CommisionController(ICommissionCalculatorService commissionCalculatorService)
         {
-            return Ok(new CommissionCalculationResponse() { 
-                FCamaraCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
-            });
+            _commissionCalculatorService = commissionCalculatorService;
         }
-    }
 
-    public class CommissionCalculationRequest
-    {
-        public int LocalSalesCount { get; set; }
-        public int ForeignSalesCount { get; set; }
-        public decimal AverageSaleAmount { get; set; }
-    }
+        [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
+        [ProducesResponseType(400)]
+        [ProducesResponseType(500)]
+        [HttpPost]
+        public IActionResult Calculate([FromBody] CommissionCalculationRequest calculationRequest)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(ModelState);
+                }
 
-    public class CommissionCalculationResponse
-    {
-        public decimal FCamaraCommissionAmount { get; set; }
-
-        public decimal CompetitorCommissionAmount { get; set; }
+                var result = _commissionCalculatorService.CalculateCommission(calculationRequest);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception here in a real application
+                return StatusCode(500, "An error occurred while calculating the commission");
+            }
+        }
     }
 }
