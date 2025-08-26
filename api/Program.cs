@@ -1,4 +1,6 @@
 
+using FCamara.CommissionCalculator.Services;
+
 namespace FCamara.CommissionCalculator
 {
     public class Program
@@ -8,8 +10,22 @@ namespace FCamara.CommissionCalculator
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-
             builder.Services.AddControllers();
+            
+            // Register our services
+            builder.Services.AddScoped<ICommissionCalculatorService, CommissionCalculatorService>();
+            
+            // Add CORS for frontend
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowReactApp", policy =>
+                {
+                    policy.WithOrigins("http://localhost:3000")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
+            
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -24,9 +40,10 @@ namespace FCamara.CommissionCalculator
             }
 
             app.UseHttpsRedirection();
+            
+            app.UseCors("AllowReactApp");
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 
